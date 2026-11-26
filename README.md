@@ -37,6 +37,7 @@ The skill loads automatically when you talk about fine-tuning, LoRA, SFT, synthe
 - **Replay general chat answered by the base model itself** to limit forgetting.
 - **Vary fixed replies.** Identical refusals fire on unrelated questions.
 - **A private exam that is never trained on.** Training-like tests overestimate the model.
+- **Rent for network speed, not only GPU.** Packages, base model and checkpoints are tens of GB. On a slow host you pay GPU hours to wait for downloads, so check the speed and the bandwidth price.
 - **Every cloud run stops itself**, with a deadline on the machine and on your computer, plus a watcher that alerts on any anomaly.
 - **Serve memorised answers at temperature 0 with repetition penalty 1.0**, and check the end-of-turn token in `eos_token_id`.
 

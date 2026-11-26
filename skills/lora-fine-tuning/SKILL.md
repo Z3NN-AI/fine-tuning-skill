@@ -72,7 +72,23 @@ The values below are a good starting point. They match Google's LoRA SFT ranges 
   - any error or warning line appears.
 - Don't use `pgrep -f "<pattern>"` over SSH: it matches its own command line, so it gives a false "alive" or kills your own session.
 - Some trainer versions don't print the loss to stdout. Read it from `checkpoint-*/trainer_state.json`.
-- Choose the machine for **network speed** as well as GPU: you upload data and download GBs of checkpoints. A 40 GB A100 is plenty for a 4B LoRA; an H100 is not needed.
+- **Pick the machine by network speed, not only by GPU.** Billing starts the moment you rent, and a lot of the run is spent moving data, not training:
+
+  | What gets moved | Typical size (4B model) |
+  |---|---|
+  | Python packages: torch, trainer, vLLM | 5-10 GB |
+  | Base model download | ~9 GB in bf16 |
+  | Your dataset upload | tens of MB to several GB |
+  | Checkpoints and results download | 0.5-10 GB (much more if you keep merged models) |
+
+  - **Rule of thumb:** minutes ≈ GB × 8,000 / Mbps / 60. For 20 GB that is ~27 min at 100 Mbps, but under 3 min at 1,000 Mbps. On a slow host you can pay a whole hour of GPU just to wait for downloads.
+  - **On the offer, check:**
+    - download and upload speed (e.g. `inet_down` / `inet_up` on vast.ai): prefer hundreds of Mbps or more;
+    - **bandwidth price per GB/TB**: some hosts charge for traffic, and that adds up when you move tens of GB;
+    - disk large enough for packages, base model, checkpoints and merged copies.
+  - **Your own connection matters too.** Upload only what the server can't fetch itself. Let the server download the base model and packages directly, and send only your dataset and scripts.
+  - Start the slow installs (e.g. the evaluation environment) in the background while training runs.
+- A 40 GB A100 is plenty for a 4B LoRA; an H100 is not needed.
 - Match the image's CUDA to the version the trainer installs. Otherwise fast kernels fail to build and the GPU sits at 30-40 %.
 - Run a full training, not a reduced one to save a few cents. A smaller run gives results you can't trust.
 
